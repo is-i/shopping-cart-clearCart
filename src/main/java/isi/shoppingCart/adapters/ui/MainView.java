@@ -172,15 +172,34 @@ public class MainView {
             Label subtotalLabel = new Label("Subtotal: $ " + item.getSubtotal());
 
             Button subtractButton = new Button("-");
-            Button deleteButton = new Button("\uD83D\uDDD1");
+            Button removeButton = new Button("\uD83D\uDDD1");
 
-            subtractButton.setOnAction(event -> showMessage("Por implementar"));
-            deleteButton.setOnAction(event -> showMessage("Por implementar"));
+            subtractButton.setOnAction(event -> {
+
+                OperationResult result = shoppingCartApp.removeProductFromCart(item.getProduct().getId(),1);
+
+                if (!result.isSuccess()) {
+                    showMessage(result.getMessage());
+                }
+
+                refreshCart();
+                refreshCatalog();
+            });
+
+            removeButton.setOnAction(event -> {
+
+                OperationResult result = shoppingCartApp.removeProductFromCart(item.getProduct().getId(),item.getQuantity());
+
+                showMessage(result.getMessage());
+
+                refreshCart();
+                refreshCatalog();
+            });
 
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
 
-            row.getChildren().addAll(nameLabel, quantityLabel, subtotalLabel, spacer, subtractButton, deleteButton);
+            row.getChildren().addAll(nameLabel, quantityLabel, subtotalLabel, spacer, subtractButton, removeButton);
             row.setStyle("-fx-padding: 5; -fx-border-color: #DDDDDD;");
 
             cartBox.getChildren().add(row);

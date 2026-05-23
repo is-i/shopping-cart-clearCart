@@ -1,6 +1,7 @@
 package isi.shoppingCart.entities;
 
 import static org.junit.jupiter.api.Assertions.*;
+import isi.shoppingCart.usecases.dto.OperationResult;
 import org.junit.jupiter.api.Test;
 
 class CartTest {
@@ -58,5 +59,37 @@ class CartTest {
         cart.clearCart();
 
         assertTrue(cart.getItems().isEmpty(),"Carrito debería estar vacio");
+    }
+
+    @Test
+    void estaListoParaPago_retornaTrue_cuandoCarritoTieneProductosConStock() {
+        Cart cart = new Cart();
+        cart.addProduct(new Product(1, "Laptop", 2500.0, 3));
+        cart.addProduct(new Product(2, "Mouse", 80.0, 2));
+
+        assertTrue(cart.estaListoParaPago(), "Carrito con productos y stock suficiente debería estar listo para pago");
+    }
+
+    @Test
+    void validarPago_retornaError_cuandoCarritoEstaVacio() {
+        Cart cart = new Cart();
+
+        OperationResult resultado = cart.validarPago();
+
+        assertFalse(resultado.isSuccess(), "Carrito vacío no debería estar listo para pago");
+        assertEquals("El carrito está vacío. Agrega productos antes de pagar.", resultado.getMessage());
+    }
+
+    @Test
+    void validarPago_retornaError_cuandoStockInsuficiente() {
+        Product mouse = new Product(2, "Mouse", 80.0, 1);
+        Cart cart = new Cart();
+        cart.addProduct(mouse);
+        mouse.decreaseAvailableQuantity(1); // stock baja a 0 después de haber agregado
+
+        OperationResult resultado = cart.validarPago();
+
+        assertFalse(resultado.isSuccess(), "Carrito con stock insuficiente no debería estar listo para pago");
+        assertTrue(resultado.getMessage().contains("Mouse"), "El mensaje debería mencionar el producto con problema");
     }
 }

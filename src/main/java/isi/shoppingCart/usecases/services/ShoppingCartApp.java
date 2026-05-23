@@ -25,6 +25,7 @@ public class ShoppingCartApp {
     private ConfirmarCompraUseCase confirmarCompraUseCase;
     private IncreaseAvailableQuantityUseCase increaseAvailableQuantityUseCase;
     private ClearCartUseCase clearCartUseCase;
+    private RemoveItemCartUseCase removeItemCartUseCase;
 
 
     public ShoppingCartApp() {
@@ -36,6 +37,7 @@ public class ShoppingCartApp {
         confirmarCompraUseCase = new ConfirmarCompraUseCase(cartRepository, customerRepository, purchaseRepository, productRepository);
         increaseAvailableQuantityUseCase = new IncreaseAvailableQuantityUseCase(productRepository);
         clearCartUseCase = new ClearCartUseCase(cartRepository);
+        removeItemCartUseCase = new RemoveItemCartUseCase(cartRepository, productRepository);
 
         cargarDatosIniciales();
     }
@@ -47,7 +49,7 @@ public class ShoppingCartApp {
                            AgregarProductoAlCarritoUseCase agregarProductoAlCarritoUseCase,
                            ConfirmarCompraUseCase confirmarCompraUseCase,
                            IncreaseAvailableQuantityUseCase increaseAvailabeQuantityUseCase,
-                           ClearCartUseCase clearCartUseCase) {
+                           ClearCartUseCase clearCartUseCase,RemoveItemCartUseCase removeItemCartUseCase) {
         this.productRepository = productRepository;
         this.cartRepository = cartRepository;
         this.customerRepository = customerRepository;
@@ -56,6 +58,7 @@ public class ShoppingCartApp {
         this.confirmarCompraUseCase = confirmarCompraUseCase;
         this.increaseAvailableQuantityUseCase = increaseAvailabeQuantityUseCase;
         this.clearCartUseCase = clearCartUseCase;
+        this.removeItemCartUseCase = removeItemCartUseCase;
     }
 
     private void cargarDatosIniciales() {
@@ -133,6 +136,8 @@ public class ShoppingCartApp {
     public OperationResult increaseAvailableQuantity(int productId) {
         return increaseAvailableQuantityUseCase.execute(productId);
     }
+
+    public OperationResult removeProductFromCart(int productID,int quantityToRemove) { return removeItemCartUseCase.execute(productID,quantityToRemove);}
 
     public OperationResult clearCart() {
         return clearCartUseCase.execute();

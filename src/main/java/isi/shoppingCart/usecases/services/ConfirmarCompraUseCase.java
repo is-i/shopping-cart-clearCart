@@ -32,12 +32,17 @@ public class ConfirmarCompraUseCase {
     public OperationResult execute() {
         Cart cart = cartRepository.getCart();
 
-        if (cart == null || cart.getItems().isEmpty()) {
-            return OperationResult.fail("El carrito está vacío.");
+        if (cart == null) {
+            return OperationResult.fail("No se encontró el carrito.");
+        }
+
+        // Delega la validación a la entidad Cart
+        OperationResult validacion = cart.validarPago();
+        if (!validacion.isSuccess()) {
+            return validacion;
         }
 
         Customer customer = customerRepository.getCustomer();
-
         if (customer == null) {
             return OperationResult.fail("No hay cliente registrado.");
         }

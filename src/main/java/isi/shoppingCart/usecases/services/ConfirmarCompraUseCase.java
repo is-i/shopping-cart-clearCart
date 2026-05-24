@@ -7,11 +7,15 @@ import isi.shoppingCart.entities.Product;
 import isi.shoppingCart.entities.Purchase;
 import isi.shoppingCart.entities.PurchaseItem;
 import isi.shoppingCart.usecases.dto.OperationResult;
+import isi.shoppingCart.usecases.dto.PaymentRequest;
+import isi.shoppingCart.usecases.dto.PaymentResult;
 import isi.shoppingCart.usecases.ports.CartRepository;
 import isi.shoppingCart.usecases.ports.CustomerRepository;
+import isi.shoppingCart.usecases.ports.PaymentGateway;
 import isi.shoppingCart.usecases.ports.ProductRepository;
 import isi.shoppingCart.usecases.ports.PurchaseRepository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public class ConfirmarCompraUseCase {
@@ -19,14 +23,18 @@ public class ConfirmarCompraUseCase {
     private CustomerRepository customerRepository;
     private PurchaseRepository purchaseRepository;
     private ProductRepository productRepository;
+    private PaymentGateway paymentGateway;
 
     public ConfirmarCompraUseCase(CartRepository cartRepository,
                                   CustomerRepository customerRepository,
-                                  PurchaseRepository purchaseRepository, ProductRepository productRepository) {
+                                  PurchaseRepository purchaseRepository,
+                                  ProductRepository productRepository,
+                                  PaymentGateway paymentGateway) {
         this.cartRepository = cartRepository;
         this.customerRepository = customerRepository;
         this.purchaseRepository = purchaseRepository;
         this.productRepository = productRepository;
+        this.paymentGateway = paymentGateway;
     }
 
     public OperationResult execute() {
@@ -36,7 +44,6 @@ public class ConfirmarCompraUseCase {
             return OperationResult.fail("No se encontró el carrito.");
         }
 
-        // Delega la validación a la entidad Cart
         OperationResult validacion = cart.validarPago();
         if (!validacion.isSuccess()) {
             return validacion;
@@ -59,8 +66,23 @@ public class ConfirmarCompraUseCase {
             }
         }
 
-        Purchase purchase = new Purchase(purchaseRepository.getNextId(), customer);
+        // Calcular total y procesar pago
+        Purchase tempPurchase = new Purchase(purchaseRepository.getNextId(), customer);
+        for (i = 0; i < items.size(); i++) {
+            CartItem item = items.get(i);
+            Product product = item.getProduct();
+            tempPurchase.addItem(new PurchaseItem(product, item.getQuantity(), product.getPrice()));
+        }
 
+        PaymentRequest paymentRequest = new PaymentRequest("", BigDecimal.valueOf(tempPurchase.getTotal()));
+        PaymentResult paymentResult = paymentGateway.process(paymentRequest);
+
+        if (!paymentResult.isApproved()) {
+            return OperationResult.fail("Pago rechazado: " + paymentResult.getMessage());
+        }
+
+        // Solo si el pago fue aprobado se descuenta inventario y se guarda
+        Purchase purchase = new Purchase(purchaseRepository.getNextId(), customer);
         for (i = 0; i < items.size(); i++) {
             CartItem item = items.get(i);
             Product product = item.getProduct();
@@ -68,7 +90,6 @@ public class ConfirmarCompraUseCase {
             product.decreaseAvailableQuantity(item.getQuantity());
             purchase.addItem(new PurchaseItem(product, item.getQuantity(), product.getPrice()));
             productRepository.save(product);
-
         }
 
         purchaseRepository.save(purchase);

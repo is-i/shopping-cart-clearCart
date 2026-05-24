@@ -10,10 +10,9 @@ import isi.shoppingCart.infrastructure.repositories.InMemoryCustomerRepository;
 import isi.shoppingCart.infrastructure.repositories.InMemoryProductRepository;
 import isi.shoppingCart.infrastructure.repositories.InMemoryPurchaseRepository;
 import isi.shoppingCart.usecases.dto.OperationResult;
-import isi.shoppingCart.usecases.ports.CartRepository;
-import isi.shoppingCart.usecases.ports.CustomerRepository;
-import isi.shoppingCart.usecases.ports.ProductRepository;
-import isi.shoppingCart.usecases.ports.PurchaseRepository;
+import isi.shoppingCart.usecases.ports.*;
+import isi.shoppingCart.usecases.ports.PaymentGateway;
+
 import java.util.List;
 
 public class ShoppingCartApp {
@@ -21,6 +20,7 @@ public class ShoppingCartApp {
     private CartRepository cartRepository;
     private CustomerRepository customerRepository;
     private PurchaseRepository purchaseRepository;
+    private PaymentGateway paymentGateway;
     private AgregarProductoAlCarritoUseCase agregarProductoAlCarritoUseCase;
     private ConfirmarCompraUseCase confirmarCompraUseCase;
     private IncreaseAvailableQuantityUseCase increaseAvailableQuantityUseCase;
@@ -34,7 +34,8 @@ public class ShoppingCartApp {
         customerRepository = new InMemoryCustomerRepository();
         purchaseRepository = new InMemoryPurchaseRepository();
         agregarProductoAlCarritoUseCase = new AgregarProductoAlCarritoUseCase(productRepository, cartRepository);
-        confirmarCompraUseCase = new ConfirmarCompraUseCase(cartRepository, customerRepository, purchaseRepository, productRepository);
+        paymentGateway = new FakePaymentGateway();
+        confirmarCompraUseCase = new ConfirmarCompraUseCase(cartRepository, customerRepository, purchaseRepository, productRepository, paymentGateway);
         increaseAvailableQuantityUseCase = new IncreaseAvailableQuantityUseCase(productRepository);
         clearCartUseCase = new ClearCartUseCase(cartRepository);
         removeItemCartUseCase = new RemoveItemCartUseCase(cartRepository, productRepository);

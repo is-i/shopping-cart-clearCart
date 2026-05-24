@@ -66,8 +66,7 @@ public class ConfirmarCompraUseCase {
             }
         }
 
-        // Calcular total y procesar pago
-        Purchase tempPurchase = new Purchase(purchaseRepository.getNextId(), customer);
+        Purchase tempPurchase = new Purchase(0, customer);
         for (i = 0; i < items.size(); i++) {
             CartItem item = items.get(i);
             Product product = item.getProduct();
@@ -81,7 +80,6 @@ public class ConfirmarCompraUseCase {
             return OperationResult.fail("Pago rechazado: " + paymentResult.getMessage());
         }
 
-        // Solo si el pago fue aprobado se descuenta inventario y se guarda
         Purchase purchase = new Purchase(purchaseRepository.getNextId(), customer);
         for (i = 0; i < items.size(); i++) {
             CartItem item = items.get(i);
